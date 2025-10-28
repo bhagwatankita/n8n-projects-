@@ -1,0 +1,375 @@
+{
+  "name": "Smart CRM Flow: Get leads → analyze sentiment with OpenAI → assign priority → notify sales team.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "**Smart CRM Flow:\nGet leads → analyze sentiment with OpenAI → assign priority → notify sales team.\n**",
+        "height": 80,
+        "width": 416,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        256,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "44f8a85e-db83-4149-99b3-acfc49120a88",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "contact form",
+        "formDescription": "enter your information, we will contact you soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name",
+              "placeholder": "enter your name "
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "placeholder": "enter your mail"
+            },
+            {
+              "fieldLabel": "message",
+              "fieldType": "textarea",
+              "placeholder": "enter your message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "8bdfec9e-57a8-4ff9-bfd9-40ade129f2da",
+      "name": "On form submission",
+      "webhookId": "1ce9ca84-4aae-49b2-9961-97541d5de842"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=you are an helpful sentiment analyst assistant. here you have given the message from user , you have to classify the message  {{ $json.message }} into priority , like high , low and intermediate .the message is {{ $json.message }}. \n\n\ndont give any other information just tell wheather it is high , low or intermediate type of priority.\n\ngive structured output like  -\nname: {{ $json.name }}\nmessage : {{ $json.message }}\nemail: {{ $json.email }}\npriority: ",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        -48
+      ],
+      "id": "df816c59-f978-4882-9b3c-47c3d033bb45",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        224,
+        176
+      ],
+      "id": "cd1930a7-56d9-4317-a12a-b3e1ffa13c5d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5nkSLnclq7KuSTUn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "688459ed-9348-46ad-9436-32e53d044e56",
+                    "leftValue": "={{ $json.output.priority }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "High Priority"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "854087bb-02be-494f-877d-0f3be22156c6",
+                    "leftValue": "={{ $json.output.priority }}",
+                    "rightValue": "low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Low Priority"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "eb3cb81d-54d8-4803-a2d7-d0cb4fd6d1a4",
+                    "leftValue": "={{ $json.output.priority }}",
+                    "rightValue": "intermediate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Intermediate Priority"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        720,
+        -64
+      ],
+      "id": "234edef1-2160-4130-a883-fefe029a51e2",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "ankitabhagwat73@gmail.com",
+        "subject": "high priority ",
+        "message": "=hello sales team,\n\nthere is a new member with name :{{ $json.output.Name }}  having a high intrest in our course , please contact them to solve there queries. \n\ncustomer information:\nname: {{ $json.output.Name }}\nquery: {{ $json.output.message }}\nemail: {{ $json.output.email }}\n\nyours sincarly ,\nankitas automation!!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        -240
+      ],
+      "id": "a31b521a-45d5-4eba-ace3-6a987da54e22",
+      "name": "Send a message",
+      "webhookId": "c1ed7625-59ce-4cc6-889f-6b1c5de76949",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZpCFOiHh6oMKDfM",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"Name\": \"ankita\",\n\t\"message\": \"taking notes\",\n    \"email\": \"anksbhag@gmail.com\",\n    \"priority\": \"high\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        176
+      ],
+      "id": "dd630d54-7ac2-4fc0-9eed-72dd42450bf1",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        384
+      ],
+      "id": "dd7d0369-b1d5-41c6-ae04-5e858a826451",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5nkSLnclq7KuSTUn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ankitabhagwat73@gmail.com",
+        "subject": "low priority ",
+        "message": "=hello sales team,\n\nthere is a new member with name :{{ $json.output.Name }}  having a low  intrest in our course , please contact them to solve there queries. \n\ncustomer information:\nname: {{ $json.output.Name }}\nquery: {{ $json.output.message }}\nemail: {{ $json.output.email }}\n\nyours sincarly ,\nankitas automation!!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        -48
+      ],
+      "id": "ef44ec28-fc74-4361-b7ec-6d21c3446dc6",
+      "name": "Send a message1",
+      "webhookId": "c1ed7625-59ce-4cc6-889f-6b1c5de76949",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZpCFOiHh6oMKDfM",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ankitabhagwat73@gmail.com",
+        "subject": "Intermediate priority ",
+        "message": "=hello sales team,\n\nthere is a new member with name :{{ $json.output.Name }}  having a intermediate intrest in our course , please contact them to solve there queries. \n\ncustomer information:\nname: {{ $json.output.Name }}\nquery: {{ $json.output.message }}\nemail: {{ $json.output.email }}\n\nyours sincarly ,\nankitas automation!!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        144
+      ],
+      "id": "ac298bd8-de48-46c0-a1c9-7bf76383fe1d",
+      "name": "Send a message2",
+      "webhookId": "c1ed7625-59ce-4cc6-889f-6b1c5de76949",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZpCFOiHh6oMKDfM",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b601ac98-abff-4995-acd9-03a54f12c071",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "CORXXsUVyYEQRnTC",
+  "tags": []
+}

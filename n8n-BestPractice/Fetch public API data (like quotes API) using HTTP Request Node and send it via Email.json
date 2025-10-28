@@ -1,0 +1,92 @@
+{
+  "name": "Fetch public API data (like quotes API) using HTTP Request Node and send it via Email.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Fetch public API data (like quotes API) using HTTP Request Node and send it via Email.",
+        "height": 224,
+        "width": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "99d679c2-4d7e-48e7-acea-2d671bf73e0e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "https://api.api-ninjas.com/v1/quotes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "gRkrYqT9XNEQnVIAo42jfQ==42KUeZhrmgqHPWuJ"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e387cc75-96a2-459d-860e-4311b2f58c10",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "ankitabhagwat73@gmail.com",
+        "subject": "quotes",
+        "emailType": "text",
+        "message": "={{ $json.quote }}\nauthor:{{ $json.author }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f49bec82-a583-4da2-b502-6f78b14389db",
+      "name": "Send a message",
+      "webhookId": "64f4e042-bddd-47fc-a53d-d1450ece09ed",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZpCFOiHh6oMKDfM",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d38544ef-dd12-4b90-8bf6-d5335a916cbf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "PWZfsPl9YMdauBvf",
+  "tags": []
+}

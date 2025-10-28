@@ -1,0 +1,117 @@
+{
+  "name": "Create a simple workflow: trigger manually → log “Hello World” in a Google Sheet.",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "24da685b-07bf-4183-9503-c9447bebcbc6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1f86b76-ef68-4818-9d46-2270351ea602",
+              "name": "field",
+              "value": "Hello World",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3e271197-271b-465e-8792-374d69c2ada2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1GisHx4j8T6iDQD5-wGmeclzqits6MKBRvowedBJmGNo",
+          "mode": "list",
+          "cachedResultName": "practice1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GisHx4j8T6iDQD5-wGmeclzqits6MKBRvowedBJmGNo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GisHx4j8T6iDQD5-wGmeclzqits6MKBRvowedBJmGNo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "57ab0500-7ba1-403b-bce1-c44e0e6e930e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UPKYcZsf2qZ4NnNs",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f501aadc-0db6-4dec-af67-43bae61141eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "n61jq90ZRwCBw8Qx",
+  "tags": []
+}

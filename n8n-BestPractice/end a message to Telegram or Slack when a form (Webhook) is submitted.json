@@ -1,0 +1,87 @@
+{
+  "name": "end a message to Telegram or Slack when a form (Webhook) is submitted.",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "ankitas personal form",
+        "formDescription": "hey cuties its ankita n, welcome to the creaive world and enjoy yourself doing what you love!!!!",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name",
+              "placeholder": "enter ur name cutie"
+            },
+            {
+              "fieldLabel": "what you lovr doing",
+              "placeholder": "enter what u love "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5891760f-ecc6-4be1-a603-1c77d3a4e30c",
+      "name": "On form submission",
+      "webhookId": "64b588e4-cc3b-4fda-9acc-839a48d0fd56"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U09NE30SW90",
+          "mode": "list",
+          "cachedResultName": "anksbhag"
+        },
+        "text": "={{ $json.name }} - {{ $json['what you lovr doing'] }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d492fb7b-81f9-453c-9181-9ab45a858adc",
+      "name": "Send a message",
+      "webhookId": "f1490bde-d8a7-4990-a0f7-46657c878736",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "uqb1lTi9sjzlIQ7S",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e23b152f-3b59-407f-8305-70901b5e2d62",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "bcYWvzO80m6etsy8",
+  "tags": []
+}

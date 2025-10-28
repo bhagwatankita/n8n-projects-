@@ -1,0 +1,267 @@
+{
+  "name": "4.\tData Filter Workflow: Filter incoming data (e.g., only high-value customers) and store them separately.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "\n**4.\tData Filter Workflow:\nFilter incoming data (e.g., only high-value customers) and store them separately.\n\n** ",
+        "height": 112,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "d02fce67-1be1-4f02-a053-db6a918f16a8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        64
+      ],
+      "id": "74dce3aa-e80d-4afc-8e77-d91048a37b61",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1oRNpgz7OTfsKhWGA1O4a--zcRcgO9AH9zgVs9y0p0N4",
+          "mode": "list",
+          "cachedResultName": "practice3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oRNpgz7OTfsKhWGA1O4a--zcRcgO9AH9zgVs9y0p0N4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oRNpgz7OTfsKhWGA1O4a--zcRcgO9AH9zgVs9y0p0N4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -208,
+        64
+      ],
+      "id": "4d564d76-18ac-4561-a74a-f1e113ba1e11",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UPKYcZsf2qZ4NnNs",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f330be64-2b58-4269-93ce-46bc1b9c9373",
+              "leftValue": "={{ $json['Purchase Amount'] }}",
+              "rightValue": 10000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "8eb137e4-4cfa-4213-b34d-59b0744b8587",
+              "leftValue": "={{ $json.Membership }}",
+              "rightValue": "Gold",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "00eef313-ef9b-4fce-a888-57c83737f589",
+              "leftValue": "={{ $json.Membership }}",
+              "rightValue": "Platinum",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        64
+      ],
+      "id": "c9fe134d-1ce7-4596-9c74-c7b39c72a92c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wolzmMHg8wxe6xPcDGK33nSylwhvara7lWSZLNo1Nmk",
+          "mode": "list",
+          "cachedResultName": "high-value-customer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wolzmMHg8wxe6xPcDGK33nSylwhvara7lWSZLNo1Nmk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wolzmMHg8wxe6xPcDGK33nSylwhvara7lWSZLNo1Nmk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer ID": "={{ $('Get row(s) in sheet').item.json['Customer ID'] }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "Country": "={{ $('Get row(s) in sheet').item.json.Country }}",
+            "Purchase Amount": "={{ $('Get row(s) in sheet').item.json['Purchase Amount'] }}",
+            "Membership": "={{ $('Get row(s) in sheet').item.json.Membership }}",
+            "Email": "={{ $('Get row(s) in sheet').item.json.Email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer ID",
+              "displayName": "Customer ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Purchase Amount",
+              "displayName": "Purchase Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Membership",
+              "displayName": "Membership",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        64
+      ],
+      "id": "7287747d-f16c-447b-864f-d51fbd6ee065",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UPKYcZsf2qZ4NnNs",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5110bfe0-901b-4953-8213-a0f80c8daef2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "lj8KxwnNqgH3x5mb",
+  "tags": []
+}

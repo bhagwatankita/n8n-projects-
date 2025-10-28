@@ -1,0 +1,181 @@
+{
+  "name": "AI Chatbot using n8n + OpenAI: Use Telegram input → OpenAI Node → Telegram reply.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "**AI Chatbot using n8n + OpenAI:\nUse Telegram input → OpenAI Node → Telegram reply.\n**",
+        "height": 80,
+        "width": 384,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "5c7bc94a-dfd9-4f18-a90a-d44bc9e2095e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "c157354b-2f14-4785-99e7-58b268f2d951",
+      "name": "Telegram Trigger",
+      "webhookId": "f4bd7097-5202-48e6-a22c-3d869705beca",
+      "credentials": {
+        "telegramApi": {
+          "id": "1meCGdPpYOfNzVYU",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=you are an helpful assistant . take a input as question from a previous node and give reply on the basis of that question , give a professional answer for the question \nyour question is  {{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        224
+      ],
+      "id": "0d032666-0fb6-49b0-9c68-c6735c281b53",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        400
+      ],
+      "id": "b7325df2-0980-4d1a-921d-9a7526bfece0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5nkSLnclq7KuSTUn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        224
+      ],
+      "id": "a074d71b-64ad-4d25-a318-35397e1a541c",
+      "name": "Send a text message",
+      "webhookId": "b5ef98ab-ceb1-482a-a4cc-cb55d6444ad0",
+      "credentials": {
+        "telegramApi": {
+          "id": "1meCGdPpYOfNzVYU",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9478b54-3ecb-4e28-8a05-61d3a78f4ab7",
+              "name": "reply",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        224
+      ],
+      "id": "5690ed31-3dd5-4a99-8851-77d56aa01234",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2c83a65c-83b3-4494-bf51-c7153b91931a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "hgfoPV1S8pAspAZV",
+  "tags": []
+}

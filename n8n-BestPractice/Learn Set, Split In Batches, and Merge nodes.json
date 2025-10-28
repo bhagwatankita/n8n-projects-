@@ -1,0 +1,234 @@
+{
+  "name": "Learn Set, Split In Batches, and Merge nodes.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "\n**Learn Set, Split In Batches, and Merge nodes.**",
+        "height": 96,
+        "width": 166
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "1466faed-98e8-471d-8a0e-e538ab14e99f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Personal Information",
+        "formDescription": "Enter your personal information",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "enter your name"
+            },
+            {
+              "fieldLabel": "phone Number",
+              "fieldType": "number",
+              "placeholder": "Enter phone number"
+            },
+            {
+              "fieldLabel": "Address",
+              "placeholder": "Enter address"
+            },
+            {
+              "fieldLabel": "Education",
+              "placeholder": "enter your qualification"
+            },
+            {
+              "fieldLabel": "Intrest",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Artificial Intelligence"
+                  },
+                  {
+                    "option": "Data Science"
+                  },
+                  {
+                    "option": "Art"
+                  },
+                  {
+                    "option": "Tester"
+                  },
+                  {
+                    "option": "Marketing"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        144
+      ],
+      "id": "479b3d12-03c5-4116-b106-5b9ce2cdc039",
+      "name": "On form submission",
+      "webhookId": "70d3e5cf-60af-4c41-82f0-9c00cd0a1ebd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f191c444-230f-4746-bdcc-f2d0a07cfbf1",
+              "name": "Name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "54443cdf-021d-4bc0-8fd8-7218973ddca6",
+              "name": "phone Nummber",
+              "value": "={{ $json['phone Number'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8fe08b93-acf1-4a4e-9c37-8f056b0d947b",
+              "name": "Location",
+              "value": "={{ $json.Address }}",
+              "type": "string"
+            },
+            {
+              "id": "7942c091-dae2-4c94-9d71-4deb6e3f7cfc",
+              "name": "Qualification",
+              "value": "={{ $json.Education }}",
+              "type": "string"
+            },
+            {
+              "id": "3b7e24ef-9894-4d33-a621-769daf466181",
+              "name": "Intrest",
+              "value": "={{ $json.Intrest }}",
+              "type": "string"
+            },
+            {
+              "id": "9776eb3a-e639-4f8f-8f88-2cbe758b55a3",
+              "name": "Time",
+              "value": "={{ $json.submittedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        144
+      ],
+      "id": "baf0e510-05e5-47a1-882f-40fa4c563ab6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        144
+      ],
+      "id": "65c543d3-c3fa-4e05-9ab2-4e06379e4dc9",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "Intrest",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        432,
+        48
+      ],
+      "id": "b00979f6-08a7-4ed1-9f12-2f8b2fe240d5",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "Name",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        432,
+        240
+      ],
+      "id": "932ba9f0-2ea7-4a75-8506-ae85ec0ec772",
+      "name": "Split Out1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30a2ab65-242d-4a2c-b710-b0b55599b055",
+  "meta": {
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "1oYVWox9XHZZmuth",
+  "tags": []
+}

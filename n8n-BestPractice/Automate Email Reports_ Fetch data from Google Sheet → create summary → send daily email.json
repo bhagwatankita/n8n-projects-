@@ -1,0 +1,203 @@
+{
+  "name": "Automate Email Reports: Fetch data from Google Sheet → create summary → send daily email.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "\n**Automate Email Reports:\nFetch data from Google Sheet → create summary → send daily email.**",
+        "height": 80,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "fb48e0ca-f040-4880-abb2-19032ccef1d5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1XfFPXsiyWC8d-XVIwEaKZpFCVuuZmoFvpRMJhXLSWuE",
+          "mode": "list",
+          "cachedResultName": "practice2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XfFPXsiyWC8d-XVIwEaKZpFCVuuZmoFvpRMJhXLSWuE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XfFPXsiyWC8d-XVIwEaKZpFCVuuZmoFvpRMJhXLSWuE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        -32
+      ],
+      "id": "d6fe99a4-f104-4d84-b299-4b864dc8758d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UPKYcZsf2qZ4NnNs",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on the following preprocessed summary, write a short professional daily sales report email mentioning total revenue, total units sold, and overall achievement percentage. Keep it concise and formal.\n {{ $json.summary }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "57267d2a-3637-4c0a-b57d-7b4f1d311806",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        176
+      ],
+      "id": "ca00c869-8d30-4f8d-830b-b93dcc1893de",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5nkSLnclq7KuSTUn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -32
+      ],
+      "id": "b566109d-8543-4278-ad56-d4849512ebc8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "ankitabhagwat73@gmail.com",
+        "subject": "daily  report",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -32
+      ],
+      "id": "41f75169-5040-4be3-bb89-db9c855be0c3",
+      "name": "Send a message",
+      "webhookId": "ff0cb4d3-9d7e-4d6b-a294-5a2df0211a47",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xZpCFOiHh6oMKDfM",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all rows from Google Sheet output\nconst rows = items.map(item => item.json);\n\n// Initialize summary variables\nlet totalRevenue = 0;\nlet totalUnits = 0;\nlet totalTarget = 0;\nconst regionSummary = {};\n\n// Loop through rows to accumulate values\nfor (const row of rows) {\n  const region = row.Region;\n  const revenue = Number(row.Revenue) || 0;\n  const units = Number(row[\"Units Sold\"]) || 0;\n  const target = Number(row.Target) || 0;\n\n  totalRevenue += revenue;\n  totalUnits += units;\n  totalTarget += target;\n\n  // Summarize per region\n  if (!regionSummary[region]) {\n    regionSummary[region] = { revenue: 0, units: 0 };\n  }\n  regionSummary[region].revenue += revenue;\n  regionSummary[region].units += units;\n}\n\n// Calculate achievement %\nconst achievement = ((totalRevenue / totalTarget) * 100).toFixed(2);\n\n// Create formatted summary text for AI Agent\nlet regionText = \"\";\nfor (const [region, data] of Object.entries(regionSummary)) {\n  regionText += `Region: ${region} | Revenue: ₹${data.revenue.toLocaleString()} | Units Sold: ${data.units}\\n`;\n}\n\nconst summaryText = `\n📊 Daily Sales Summary Report\n\nTotal Revenue: ₹${totalRevenue.toLocaleString()}\nTotal Units Sold: ${totalUnits}\nOverall Target: ₹${totalTarget.toLocaleString()}\nTarget Achievement: ${achievement}%\n\nDetailed by Region:\n${regionText}\n`;\n\n// Return clean output for AI Agent\nreturn [\n  {\n    json: {\n      summary: summaryText,\n      totalRevenue,\n      totalUnits,\n      totalTarget,\n      achievement,\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "f83828fc-52fe-44fc-a1fd-3e0f0358534e",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "99a65153-27b0-4a24-8e0e-1285bf0d03eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "ftLBA2xKIYw6mqT1",
+  "tags": []
+}

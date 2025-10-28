@@ -1,0 +1,148 @@
+{
+  "name": "Automated Data Analyst: Upload Excel → clean and visualize data → send Power BI / PDF report automatically.",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "**Automated Data Analyst:\nUpload Excel → clean and visualize data → send Power BI / PDF report automatically.\n**",
+        "height": 80,
+        "width": 384,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "7e33b53c-c4d9-461c-b1f4-2748159be44b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Automated Data Analyst",
+        "formDescription": "Data Analyst",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Enter your file:",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "caf8955f-e37b-4735-bc68-ec491a4db4db",
+      "name": "On form submission",
+      "webhookId": "48630ac6-e9f5-4372-af76-4468b99a02ec"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=you are an helpful data analyst assistant. your task is to take data  {{ $json['Enter your file:'].filename }} and you have to go through it and your main task is to clean and visualize data  for proper analysis and make it perfect report of it after cleaning. only give professional answer that is report , dont give anything rather than this .dont mention the data cleaning steps and all , take data for analysis after the cleaning .",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "f795e8d4-f79a-465d-86b4-fab9f78b1291",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        96,
+        224
+      ],
+      "id": "503a53aa-815b-48b9-aebb-cecb2f3e5ac9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5nkSLnclq7KuSTUn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "rtf",
+        "binaryPropertyName": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        0
+      ],
+      "id": "4e3b7521-f5b4-48e0-bf54-6806cb9e6f99",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "610c3cbb-6fd6-4aa4-bdf9-4d42bcf234c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cd67d99f6eeeff5f0ff3672cfc38318a6ab074dfeca7cf7672a2fb5705aeb70"
+  },
+  "id": "7JAvDu1jenOn4i0J",
+  "tags": []
+}
